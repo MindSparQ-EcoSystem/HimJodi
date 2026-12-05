@@ -1,0 +1,200 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidPlayerProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.highestUnlockedStage is int && data.highestUnlockedStage >= 1 && data.highestUnlockedStage <= 100 &&
+             data.totalStars is int && data.totalStars >= 0 && data.totalStars <= 300 &&
+             data.totalScore is int && data.totalScore >= 0 && data.totalScore <= 100000000 &&
+             data.stagesCompleted is int && data.stagesCompleted >= 0 && data.stagesCompleted <= 100 &&
+             data.bestCombo is int && data.bestCombo >= 0 && data.bestCombo <= 200 &&
+             data.preferredViewMode in ['3D_ISO', 'CLASSIC_2D'] &&
+             data.preferredLanguage in ['NE', 'EN'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidStageRecord(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.stageNumber is int && data.stageNumber >= 1 && data.stageNumber <= 100 &&
+             data.stars is int && data.stars >= 1 && data.stars <= 3 &&
+             data.bestScore is int && data.bestScore >= 0 && data.bestScore <= 1000000 &&
+             data.bestTimeSeconds is int && data.bestTimeSeconds >= 1 && data.bestTimeSeconds <= 86400 &&
+             data.playsCount is int && data.playsCount >= 1 && data.playsCount <= 100000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidGlobalStageRecord(data) {
+      return data.stageNumber is int && data.stageNumber >= 1 && data.stageNumber <= 100 &&
+             data.recordHolderUid is string && data.recordHolderUid.size() >= 1 && data.recordHolderUid.size() <= 128 &&
+             data.recordHolderName is string && data.recordHolderName.size() >= 1 && data.recordHolderName.size() <= 60 &&
+             data.fastestTimeSeconds is int && data.fastestTimeSeconds >= 1 && data.fastestTimeSeconds <= 86400 &&
+             data.bestScore is int && data.bestScore >= 0 && data.bestScore <= 1000000 &&
+             data.speedPairsPerMin is int && data.speedPairsPerMin >= 1 && data.speedPairsPerMin <= 600 &&
+             data.previousHolderName is string && data.previousHolderName.size() <= 60 &&
+             data.previousFastestSeconds is int && data.previousFastestSeconds >= 0 && data.previousFastestSeconds <= 86400 &&
+             data.recordBreakCount is int && data.recordBreakCount >= 1 && data.recordBreakCount <= 1000000 &&
+             data.totalClearCount is int && data.totalClearCount >= 1 && data.totalClearCount <= 1000000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'highestUnlockedStage',
+                         'totalStars', 'totalScore', 'stagesCompleted',
+                         'bestCombo', 'preferredViewMode', 'preferredLanguage',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'highestUnlockedStage',
+                         'totalStars', 'totalScore', 'stagesCompleted',
+                         'bestCombo', 'preferredViewMode', 'preferredLanguage',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidPlayerProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidPlayerProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Action: Update progress stats after clearing a stage
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'displayName', 'highestUnlockedStage', 'totalStars',
+                           'totalScore', 'stagesCompleted', 'bestCombo', 'updatedAt'
+                         ]) ||
+                         // Action: Update player view or language preferences
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'preferredViewMode', 'preferredLanguage', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /stageRecords/{stageId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(stageId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(stageId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'stageNumber', 'stars',
+                           'bestScore', 'bestTimeSeconds', 'playsCount',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'stageNumber', 'stars',
+                           'bestScore', 'bestTimeSeconds', 'playsCount',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidStageRecord(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(stageId) &&
+                         isValidStageRecord(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().stageNumber == existing().stageNumber &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'stars', 'bestScore', 'bestTimeSeconds', 'playsCount', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(stageId);
+      }
+    }
+
+    // Global Community Speed Records per Stage (1..100) — Gmail-authenticated players only
+    match /globalStageRecords/{stageId} {
+      allow get: if isSignedIn() && isValidId(stageId);
+      allow list: if isSignedIn();
+
+      allow create: if isSignedIn() &&
+                       isValidId(stageId) &&
+                       incoming().keys().hasAll([
+                         'stageNumber', 'recordHolderUid', 'recordHolderName',
+                         'fastestTimeSeconds', 'bestScore', 'speedPairsPerMin',
+                         'previousHolderName', 'previousFastestSeconds',
+                         'recordBreakCount', 'totalClearCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'stageNumber', 'recordHolderUid', 'recordHolderName',
+                         'fastestTimeSeconds', 'bestScore', 'speedPairsPerMin',
+                         'previousHolderName', 'previousFastestSeconds',
+                         'recordBreakCount', 'totalClearCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidGlobalStageRecord(incoming()) &&
+                       incoming().recordHolderUid == request.auth.uid &&
+                       incoming().previousHolderName == '' &&
+                       incoming().previousFastestSeconds == 0 &&
+                       incoming().recordBreakCount == 1 &&
+                       incoming().totalClearCount == 1;
+
+      allow update: if isSignedIn() &&
+                       isValidId(stageId) &&
+                       isValidGlobalStageRecord(incoming()) &&
+                       incoming().stageNumber == existing().stageNumber &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().totalClearCount == existing().totalClearCount + 1 &&
+                       (
+                         // Case 1: Authenticated player breaks the global fastest speed record!
+                         (
+                           incoming().fastestTimeSeconds < existing().fastestTimeSeconds &&
+                           incoming().recordHolderUid == request.auth.uid &&
+                           incoming().previousHolderName == existing().recordHolderName &&
+                           incoming().previousFastestSeconds == existing().fastestTimeSeconds &&
+                           incoming().recordBreakCount == existing().recordBreakCount + 1 &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'recordHolderUid', 'recordHolderName', 'fastestTimeSeconds',
+                             'bestScore', 'speedPairsPerMin', 'previousHolderName',
+                             'previousFastestSeconds', 'recordBreakCount', 'totalClearCount', 'updatedAt'
+                           ])
+                         ) ||
+                         // Case 2: Stage cleared without beating fastestTimeSeconds (increment clear counter only)
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'totalClearCount', 'updatedAt'
+                           ])
+                         )
+                       );
+
+      allow delete: if false;
+    }
+  }
+}

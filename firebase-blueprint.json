@@ -1,0 +1,214 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Stores a player's HimJodi 1-100 stage summary, preferences, total stars, and cumulative score.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase Auth UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player display name (1 to 60 characters)."
+        },
+        "highestUnlockedStage": {
+          "type": "integer",
+          "description": "Highest unlocked stage number from 1 to 100."
+        },
+        "totalStars": {
+          "type": "integer",
+          "description": "Cumulative stars earned across stages 1-100 (0 to 300)."
+        },
+        "totalScore": {
+          "type": "integer",
+          "description": "Cumulative best score across completed stages."
+        },
+        "stagesCompleted": {
+          "type": "integer",
+          "description": "Number of distinct stages completed (0 to 100)."
+        },
+        "bestCombo": {
+          "type": "integer",
+          "description": "Highest consecutive pair-matching combo streak."
+        },
+        "preferredViewMode": {
+          "type": "string",
+          "enum": ["3D_ISO", "CLASSIC_2D"],
+          "description": "Preferred 3D isometric or classic 2.5D tile perspective."
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["NE", "EN"],
+          "description": "Preferred UI language: Nepali (NE) or English (EN)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() upon profile creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() upon profile update."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "highestUnlockedStage",
+        "totalStars",
+        "totalScore",
+        "stagesCompleted",
+        "bestCombo",
+        "preferredViewMode",
+        "preferredLanguage",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StageRecord": {
+      "title": "StageRecord",
+      "description": "Best completion record for a single stage (1-100) under a player's profile.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase Auth UID matching the parent userId."
+        },
+        "stageNumber": {
+          "type": "integer",
+          "description": "Stage number from 1 to 100."
+        },
+        "stars": {
+          "type": "integer",
+          "description": "Best star rating earned for this stage (1 to 3)."
+        },
+        "bestScore": {
+          "type": "integer",
+          "description": "Highest score achieved on this stage."
+        },
+        "bestTimeSeconds": {
+          "type": "integer",
+          "description": "Fastest completion time in seconds."
+        },
+        "playsCount": {
+          "type": "integer",
+          "description": "Total completed runs of this stage."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() upon first completion."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() upon record update."
+        }
+      },
+      "required": [
+        "userId",
+        "stageNumber",
+        "stars",
+        "bestScore",
+        "bestTimeSeconds",
+        "playsCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GlobalStageRecord": {
+      "title": "GlobalStageRecord",
+      "description": "Fastest global community speed record for a stage (1-100), visible and updated for Google-authenticated players.",
+      "type": "object",
+      "properties": {
+        "stageNumber": {
+          "type": "integer",
+          "description": "Stage number from 1 to 100."
+        },
+        "recordHolderUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player holding the fastest global time."
+        },
+        "recordHolderName": {
+          "type": "string",
+          "description": "Display name of the current global record holder (1 to 60 characters)."
+        },
+        "fastestTimeSeconds": {
+          "type": "integer",
+          "description": "Fastest verified global completion time in seconds (1 to 86400)."
+        },
+        "bestScore": {
+          "type": "integer",
+          "description": "Score achieved during the record-setting run (0 to 1000000)."
+        },
+        "speedPairsPerMin": {
+          "type": "integer",
+          "description": "Matching speed in pairs per minute during the record run (1 to 600)."
+        },
+        "previousHolderName": {
+          "type": "string",
+          "description": "Display name of the previous global record holder, or empty string on initial record."
+        },
+        "previousFastestSeconds": {
+          "type": "integer",
+          "description": "Previous global fastest time in seconds before being broken (0 on initial record)."
+        },
+        "recordBreakCount": {
+          "type": "integer",
+          "description": "Total number of times this stage's global record has been set or broken."
+        },
+        "totalClearCount": {
+          "type": "integer",
+          "description": "Total number of authenticated player clears recorded for this stage."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the first global record was established."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest record update or clear count increment."
+        }
+      },
+      "required": [
+        "stageNumber",
+        "recordHolderUid",
+        "recordHolderName",
+        "fastestTimeSeconds",
+        "bestScore",
+        "speedPairsPerMin",
+        "previousHolderName",
+        "previousFastestSeconds",
+        "recordBreakCount",
+        "totalClearCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/PlayerProfile"
+      },
+      "description": "Per-user HimJodi player profile, stage unlock progression, and preferences."
+    },
+    "/users/{userId}/stageRecords/{stageId}": {
+      "schema": {
+        "$ref": "#/entities/StageRecord"
+      },
+      "description": "Per-stage best score, stars, and completion time records for stages 1 through 100."
+    },
+    "/globalStageRecords/{stageId}": {
+      "schema": {
+        "$ref": "#/entities/GlobalStageRecord"
+      },
+      "description": "Global community speed records per stage (1-100) comparing fastest completion times and record breaks across Gmail-authenticated players."
+    }
+  }
+}

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- 3D Extruded Tile Bottom & Right Shadow/Depth -->
+    <path
+        android:fillColor="#5E0D1B"
+        android:pathData="M34,26 L76,26 C79,26 81,28 81,31 L81,82 C81,85 79,87 76,87 L34,87 C31,87 29,85 29,82 L29,31 C29,28 31,26 34,26 Z" />
+
+    <!-- Carved 3D Sandalwood Side Bevel -->
+    <path
+        android:fillColor="#D97706"
+        android:pathData="M31,24 L74,24 C77,24 79,26 79,29 L79,79 C79,82 77,84 74,84 L31,84 C28,84 26,82 26,79 L26,29 C26,26 28,24 31,24 Z" />
+
+    <!-- Ivory Carved Mahjong Tile Face -->
+    <path
+        android:fillColor="#FFFBF2"
+        android:pathData="M30,22 L72,22 C75,22 77,24 77,27 L77,76 C77,79 75,81 72,81 L30,81 C27,81 25,79 25,76 L25,27 C25,24 27,22 30,22 Z" />
+
+    <!-- Inner Golden Filigree Frame -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#D97706"
+        android:strokeWidth="1.8"
+        android:pathData="M31,26 L71,26 C72.5,26 73,26.5 73,28 L73,75 C73,76.5 72.5,77 71,77 L31,77 C29.5,77 29,76.5 29,75 L29,28 C29,26.5 29.5,26 31,26 Z" />
+
+    <!-- Golden Sunrise Halo Behind Mount Everest -->
+    <path
+        android:fillColor="#F5B700"
+        android:pathData="M51,33 A9,9 0 1,0 51.01,33 Z" />
+
+    <!-- Himalayan Back Ridges -->
+    <path
+        android:fillColor="#1D4E89"
+        android:pathData="M31,71 L43,49 L55,71 Z" />
+    <path
+        android:fillColor="#163B68"
+        android:pathData="M48,71 L62,47 L71,71 Z" />
+
+    <!-- Main Mount Everest Central Peak -->
+    <path
+        android:fillColor="#0E294B"
+        android:pathData="M34,71 L51,39 L68,71 Z" />
+
+    <!-- Snow-Capped Everest Crown -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M51,39 L44,53 L48,51 L51,55 L54,51 L58,53 Z" />
+
+    <!-- Iconic Nepali Crimson Banner / Dhaka Accent Ribbon at Base -->
+    <path
+        android:fillColor="#DC143C"
+        android:pathData="M32,71 L70,71 L70,75 L32,75 Z" />
+    <path
+        android:fillColor="#F5B700"
+        android:pathData="M49,71.5 L53,71.5 L51,74.5 Z" />
+</vector>

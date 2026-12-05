@@ -1,0 +1,6 @@
+{
+  "name": "हिमजोडी",
+  "description": "माइन्डस्पार्क एजुकेशन एण्ड टेक्नोलोजीद्वारा निर्मित १००-स्टेज नेपाली ३डी टाइल जोडी खेल (HimJodi — Nepali 3D Tile Match)",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

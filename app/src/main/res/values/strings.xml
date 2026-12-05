@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">हिमजोडी</string>
+    <string name="app_subtitle_ne">नेपाली ३डी टाइल जोडी खेल</string>
+    <string name="app_subtitle_en">Nepali 3D Tile Match</string>
+    <string name="brand_maker_ne">माइन्डस्पार्क एजुकेशन एण्ड टेक्नोलोजी</string>
+    <string name="brand_maker_en">MindSpark Education &amp; Technology</string>
+    <string name="made_in_nepal_ne">नेपालकै मौलिक उत्पादन</string>
+    <string name="made_in_nepal_en">Proudly Made in Nepal</string>
+    <string name="sign_in_google_ne">Google बाट साइन इन गर्नुहोस्</string>
+    <string name="sign_in_google_en">Sign in with Google</string>
+    <string name="sign_in_subtitle_ne">आफ्नो १–१०० स्टेज प्रगति, तारा र स्कोर क्लाउडमा सुरक्षित राख्न साइन इन गर्नुहोस्</string>
+    <string name="sign_in_subtitle_en">Sign in to cloud-sync your 1–100 stage progress, stars, and high scores</string>
+</resources>
