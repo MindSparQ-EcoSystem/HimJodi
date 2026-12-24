@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "organization": "MindSparQ-EcoSystem",
+  "repository": "HimJodi",
+  "visibility": "PUBLIC",
+  "description": "First Nepali Majhong App ",
+  "primary_language": "Kotlin",
+  "default_branch": "main",
+  "topics": [
+    "android",
+    "games",
+    "kotlin"
+  ],
+  "status": "Initial integration; project audit pending",
+  "preserve_existing_architecture": true,
+  "audit_before_modification": true,
+  "no_secrets_in_git": true,
+  "production_deployment_requires_approval": true
+}
